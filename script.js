@@ -28,7 +28,15 @@ function calculate() {
       throw new Error("Invalid expression");
     }
 
-    const result = Function('"use strict"; return (' + expression + ")")();
+    let result;
+
+    if (expression.includes("%")) {
+      result = Function(
+        '"use strict"; return (' + expression.replace("%", "/100") + ")",
+      )();
+    } else {
+      result = Function('"use strict"; return (' + expression + ")")();
+    }
 
     if (!Number.isFinite(result)) {
       throw new Error("Invalid result");

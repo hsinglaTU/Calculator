@@ -21,21 +21,28 @@ function deleteLast() {
 }
 
 function calculate() {
-  try {
-    const expression = display.value;
+    try {
+        const expression = display.value.trim();
 
-    if (!/^[0-9+\-*/%. ]+$/.test(expression)) {
-      throw new Error("Invalid expression");
+        if (expression === "") {
+            throw new Error("Empty expression");
+        }
+
+        if (!/^[0-9+\-*/%. ]+$/.test(expression)) {
+            throw new Error("Invalid expression");
+        }
+
+        const result = Function(
+            '"use strict"; return (' + expression + ')'
+        )();
+
+        if (!Number.isFinite(result)) {
+            throw new Error("Invalid result or division by zero");
+        }
+
+        display.value = Number(result.toFixed(8)).toString();
+
+    } catch (error) {
+        display.value = "Error";
     }
-
-    const result = Function('"use strict"; return (' + expression + ")")();
-
-    if (!Number.isFinite(result)) {
-      throw new Error("Invalid result");
-    }
-
-    display.value = Number(result.toFixed(8)).toString();
-  } catch (error) {
-    display.value = "Error";
-  }
 }
